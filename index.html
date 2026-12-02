@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wrapped 2026 · Comunicación en Bibliotecas</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <meta name="description"
+    content="Resumen interactivo Cátedra Wrapped 2026 de Comunicación en Bibliotecas · 2° U · Instituto FEB." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&family=Syne:wght@700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script defer src="js/data.js"></script>
+  <script defer src="js/audio-engine.js"></script>
+  <script defer src="js/card-studio.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+
+<body>
+
+  <!-- Desktop previous button -->
+  <button id="desktopPrev" type="button" class="desktop-nav-btn desktop-nav-prev" aria-label="Placa anterior">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4"
+      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m15 18-6-6 6-6" />
+    </svg>
+  </button>
+
+  <!-- Main Story Container -->
+  <main id="storyShell" class="story-shell" aria-label="Cátedra Wrapped 2026">
+    <!-- Dynamic Background Layer -->
+    <div id="bgLayer" class="bg-layer" aria-hidden="true">
+      <div id="blob1" class="blob blob-1"></div>
+      <div id="blob2" class="blob blob-2"></div>
+      <div class="wrapped-stripe"></div>
+    </div>
+    <div class="grain-overlay" aria-hidden="true"></div>
+    <div id="revealFlash" class="reveal-flash" aria-hidden="true"></div>
+    <div id="holdIndicator" class="hold-indicator" aria-hidden="true">En pausa · Soltá para seguir</div>
+
+    <!-- Header: Progress tabs + Now Playing + Controls -->
+    <header class="story-header">
+      <div id="progressBarContainer" class="progress-tablist" role="tablist" aria-label="Progreso del resumen"></div>
+
+      <div class="header-row">
+        <div class="brand-group">
+          <button id="brandLogoBtn" type="button" class="brand-logo" title="Cátedra Wrapped 2026"
+            aria-label="Logo Comunicación en Bibliotecas">CB</button>
+          <div class="brand-text">
+            <p class="brand-title">Cátedra Wrapped 2026</p>
+            <p id="headerSub" class="brand-sub">Comunicación en Bibliotecas · 2° U</p>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <button id="projectorBtn" type="button" class="icon-btn" title="Modo Proyector 16:9 (Tecla P)"
+            aria-label="Alternar modo proyector" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="14" rx="2" />
+              <path d="M8 21h8" />
+              <path d="M12 18v3" />
+            </svg>
+          </button>
+          <button id="fullscreenBtn" type="button" class="icon-btn" title="Pantalla completa (Tecla F)"
+            aria-label="Alternar pantalla completa" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+              <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+              <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+              <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+            </svg>
+          </button>
+          <button id="autoPlayBtn" type="button" class="icon-btn" title="Pausar o reanudar avance automático"
+            aria-label="Pausar avance automático" aria-pressed="true">
+            <svg id="autoPlayIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="6" y="4" width="4" height="16" />
+              <rect x="14" y="4" width="4" height="16" />
+            </svg>
+          </button>
+          <div class="volume-wrap">
+            <button id="soundBtn" type="button" class="icon-btn" title="Silenciar o activar audio"
+              aria-label="Alternar sonido" aria-pressed="true">
+              <svg id="soundIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+              </svg>
+            </button>
+            <button id="volumeToggleBtn" type="button" class="icon-btn" title="Ajustar volumen"
+              aria-label="Abrir control de volumen" aria-expanded="false" aria-controls="volumePopover"
+              style="margin-left:4px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"
+                stroke-linejoin="round" aria-hidden="true">
+                <line x1="4" y1="21" x2="4" y2="14" />
+                <line x1="4" y1="10" x2="4" y2="3" />
+                <line x1="12" y1="21" x2="12" y2="12" />
+                <line x1="12" y1="8" x2="12" y2="3" />
+                <line x1="20" y1="21" x2="20" y2="16" />
+                <line x1="20" y1="12" x2="20" y2="3" />
+                <line x1="2" y1="14" x2="6" y2="14" />
+                <line x1="10" y1="8" x2="14" y2="8" />
+                <line x1="18" y1="16" x2="22" y2="16" />
+              </svg>
+            </button>
+            <div id="volumePopover" class="volume-popover" hidden>
+              <label for="volumeSlider" class="sr-only">Volumen de música</label>
+              <input id="volumeSlider" class="volume-slider" type="range" min="0" max="100" value="75" />
+              <span id="volumePct" class="volume-pct">75%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="now-playing-row">
+        <button id="nowPlayingPill" type="button" class="now-playing-pill"
+          aria-label="Estado de la banda sonora original">
+          <span class="mini-waves" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span id="nowPlayingText" class="now-playing-text">Tocá para activar música · Apertura 2° U</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- SLIDES STAGE -->
+    <div id="slidesContainer" class="slides-stage">
+
+      <!-- SLIDE 1 (0): INTRO + SELECTOR DE ESTUDIANTE -->
+      <section id="slide-0" class="slide active" data-slide="0" role="tabpanel" aria-labelledby="tab-0">
+        <div class="slide-inner slide-grid-wide">
+          <div>
+            <span class="reveal d-1 cdu-tag">
+              <span class="cdu-dot" aria-hidden="true"></span>
+              020 · INTRO · CIERRE 2026
+            </span>
+            <h1 id="introTitle" class="reveal d-2 hero-title">
+              Tu año en<br />
+              <span class="accent-text">Comunicación</span><br />
+              en Bibliotecas
+            </h1>
+            <p class="reveal d-3 lead-copy">
+              Tecnicatura Superior en Bibliotecología · 2° U · Instituto FEB · 36 estudiantes.
+            </p>
+            <div class="projector-qr-card reveal d-4">
+              <span style="font-size:24px;" aria-hidden="true">📱</span>
+              <span><strong>Modo Proyector activo:</strong> usá <kbd>→</kbd> / <kbd>←</kbd> para presentar en el aula y
+                <kbd>P</kbd> para volver al formato móvil.</span>
+            </div>
+          </div>
+
+          <div class="reveal d-4" style="display:flex; flex-direction:column; gap:10px;">
+            <div class="glass-panel">
+              <div class="picker-header">
+                <label for="rosterSearchInput" class="picker-label">Buscá tu nombre en la comisión</label>
+                <button id="clearStudentBtn" type="button" class="link-btn" hidden>Cambiar</button>
+              </div>
+
+              <div class="search-box">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+                <input id="rosterSearchInput" class="text-input" type="text" autocomplete="off"
+                  placeholder="Nombre, apellido... (o código CDU)" />
+              </div>
+
+              <div id="selectedStudentPill" class="selected-pill" hidden>
+                <div class="selected-pill-left">
+                  <span id="selectedInitials" class="avatar-initials">CB</span>
+                  <p id="selectedStudentLabel" class="selected-name"></p>
+                </div>
+                <span class="selected-badge">Listo</span>
+              </div>
+
+              <div id="rosterList" class="roster-list" role="listbox" aria-label="Listado de estudiantes"></div>
+            </div>
+
+            <button id="startBtn" type="button" class="btn-primary">
+              <span id="startBtnText">Comenzar mi Wrapped 2026</span>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14" />
+                <path d="m12 5 7 7-7 7" />
+              </svg>
+            </button>
+
+            <button id="colophonBtn" type="button" class="professors-plate"
+              title="Tocá para abrir el colofón de la cátedra"
+              aria-label="Prof. Eduardo Ruiz Chaves y Prof. Emiliano Coria — abrir nota de cierre">
+              <span class="prof-spark" aria-hidden="true">✦</span>
+              <span class="prof-names-wrap">
+                <span class="prof-kicker">CÁTEDRA</span>
+                <span class="prof-name-shimmer">Prof. Eduardo Ruiz Chaves &amp; Prof. Emiliano Coria</span>
+              </span>
+              <span class="prof-spark" aria-hidden="true">✦</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2 (1): DESAFÍOS SUPERADOS + VOCABULARIO CINÉTICO -->
+      <section id="slide-1" class="slide" data-slide="1" role="tabpanel" aria-labelledby="tab-1" inert
+        aria-hidden="true">
+        <div class="slide-inner">
+          <div>
+            <span class="reveal d-1 cdu-tag" style="color:#ffe66d;">025 · DESAFÍOS</span>
+            <h2 id="slide2Headline" class="reveal d-2 slide-title">
+              No esquivaron ni un solo desafío.
+            </h2>
+          </div>
+
+          <div class="reveal d-3 glass-panel counter-card">
+            <p class="picker-label" style="color:var(--text-secondary); margin:0;">Desafíos superados en 2026</p>
+            <div class="big-counter-wrap">
+              <span id="counterPercent" class="big-counter">0</span>
+              <span class="big-counter-sym">%</span>
+            </div>
+            <p id="slide2Copy" class="lead-copy" style="margin-top:4px;">
+              Cada consigna, debate y producción volvió más sólida a toda la comisión.
+            </p>
+          </div>
+
+          <div class="reveal d-4 vocab-section">
+            <p class="vocab-label">Tu Vocabulario 2026 · Tocá un término</p>
+            <div class="marquee-viewport">
+              <div id="vocabMarqueeTrack" class="marquee-track"></div>
+            </div>
+            <div id="vocabQuoteBox" class="vocab-quote-box" role="status" aria-live="polite">
+              Tocá cualquier concepto para ver su huella en la cursada.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 3 (2): SINTONIZADOR DE CANAL AUDIO-REACTIVO -->
+      <section id="slide-2" class="slide" data-slide="2" role="tabpanel" aria-labelledby="tab-2" inert
+        aria-hidden="true">
+        <div class="slide-inner">
+          <div>
+            <span class="reveal d-1 cdu-tag" style="color:#00f5d4;">025.5 · CANAL</span>
+            <h2 id="slide3Headline" class="reveal d-2 slide-title">
+              Sintonizá el canal de la comisión
+            </h2>
+          </div>
+
+          <div id="tunerStage" class="reveal d-3 tuner-stage has-noise">
+            <div id="eqBarsWrap" class="eq-canvas-wrap" aria-hidden="true">
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+            </div>
+
+            <div class="tuner-control-card">
+              <div class="tuner-header">
+                <label for="channelTunerSlider">FRECUENCIA EMISOR → RECEPTOR</label>
+                <span id="tunerFreqLabel">88.4 MHz · Estática</span>
+              </div>
+              <input id="channelTunerSlider" class="tuner-slider" type="range" min="0" max="100" value="18" />
+              <div class="tuner-actions">
+                <span style="font-size:11.5px; color:var(--text-secondary);">Deslizá al 100% para limpiar el
+                  ruido</span>
+                <button id="autoTuneBtn" type="button" class="btn-ghost"
+                  style="padding:6px 11px; font-size:11px;">Sintonizar 2° U</button>
+              </div>
+            </div>
+
+            <div class="metrics-2col">
+              <div id="metricNoiseBox" class="metric-box">
+                <p id="noisePctText" class="metric-val" style="color:#ff8fab;">82%</p>
+                <p class="metric-lbl">Ruido comunicacional</p>
+              </div>
+              <div id="metricSignalBox" class="metric-box">
+                <p id="signalPctText" class="metric-val" style="color:#1ed760;">18%</p>
+                <p class="metric-lbl">Señal clara y empática</p>
+              </div>
+            </div>
+          </div>
+
+          <p id="slide3Footnote" class="reveal d-4 micro-hint">
+            Shannon &amp; Weaver estarían orgullosos: ajustá el dial hasta lograr 0% ruido.
+          </p>
+        </div>
+      </section>
+
+      <!-- SLIDE 4 (3): TOP 5 DE LA COMISIÓN -->
+      <section id="slide-3" class="slide" data-slide="3" role="tabpanel" aria-labelledby="tab-3" inert
+        aria-hidden="true">
+        <div class="slide-inner">
+          <div>
+            <span class="reveal d-1 cdu-tag" style="color:#ff8fab;">316.77 · TOP 5</span>
+            <h2 class="reveal d-2 slide-title">
+              Los 5 hits de esta cursada
+            </h2>
+          </div>
+
+          <ol id="top5List" class="top5-list"></ol>
+
+          <p class="reveal d-6 micro-hint">Un ranking difícil de igualar en 2° año.</p>
+        </div>
+      </section>
+
+      <!-- SLIDE 5 (4): ARQUETIPO BIBLIOTECARIO 3D HOLOGRÁFICO -->
+      <section id="slide-4" class="slide" data-slide="4" role="tabpanel" aria-labelledby="tab-4" inert
+        aria-hidden="true">
+        <div class="slide-inner" style="text-align:center;">
+          <div style="display:flex; flex-direction:column; align-items:center;">
+            <span class="reveal d-1 cdu-tag" style="color:#d9ff70;">027 · TU AURA</span>
+            <h2 id="slide5Headline" class="reveal d-2 slide-title">
+              Su aura bibliotecaria es...
+            </h2>
+          </div>
+
+          <div class="reveal d-3 holo-stage">
+            <article id="holoCard" class="holo-card" aria-label="Tarjeta de arquetipo bibliotecario">
+              <div class="holo-top">
+                <span id="archetypeCdu">CDU 021.2</span>
+                <span>EDICIÓN 2026</span>
+              </div>
+              <div id="auraOrb" class="aura-orb" aria-hidden="true">
+                <span id="archetypeEmoji">✨</span>
+              </div>
+              <span id="archetypeName" class="archetype-pill">Estrategas de la Palabra</span>
+              <p id="archetypeTagline" class="archetype-tagline">La biblioteca como espacio vivo de encuentro.</p>
+              <p id="archetypeDesc" class="archetype-desc">
+                Transformaron cada consigna en una oportunidad para diseñar bibliotecas más abiertas, cercanas e
+                inclusivas.
+              </p>
+            </article>
+          </div>
+
+          <p class="reveal d-5 micro-hint">Mové el cursor o incliná la tarjeta · Ahora llega el momento esperado.</p>
+        </div>
+      </section>
+
+      <!-- SLIDE 6 (5): ACTA FINAL + SELLO TÁCTIL + COUNTDOWN -->
+      <section id="slide-5" class="slide" data-slide="5" role="tabpanel" aria-labelledby="tab-5" inert
+        aria-hidden="true">
+        <div class="slide-inner" style="text-align:center;">
+          <div style="display:flex; flex-direction:column; align-items:center;">
+            <span id="slide6Badge" class="reveal d-1 cdu-tag">ACTA 20/2026 · 3 DE DICIEMBRE</span>
+            <h2 id="slide6Headline" class="reveal d-2 slide-title">
+              Queda un último dato por desbloquear
+            </h2>
+          </div>
+
+          <div class="reveal d-3 seal-stage">
+            <div id="revealTriggerWrap" style="display:flex; flex-direction:column; align-items:center; gap:18px;">
+              <p id="slide6Sub" class="lead-copy" style="max-width:340px; margin:0;">
+                Evaluamos el recorrido completo, el compromiso de grupo y cada desafío superado.
+              </p>
+              <button id="revealGradeBtn" type="button" class="wax-seal-btn">
+                <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.4"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0 1 9.9-1" />
+                </svg>
+                <span id="revealBtnLabel">Romper sello<br />del Acta</span>
+              </button>
+            </div>
+
+            <div id="countdownBox" class="countdown-box" hidden aria-live="assertive">
+              <div id="countdownDisplay" class="countdown-num">3</div>
+              <span id="countdownCaption" class="countdown-caption">Desclasificando Acta Final...</span>
+            </div>
+          </div>
+
+          <p class="reveal d-4 micro-hint">Libro 20 · Comunicación en Bibliotecas · Instituto FEB</p>
+        </div>
+      </section>
+
+      <!-- SLIDE 7 (6): LA GRAN REVELACIÓN (10 UNÁNIME) -->
+      <section id="slide-6" class="slide" data-slide="6" role="tabpanel" aria-labelledby="tab-6" inert
+        aria-hidden="true">
+        <div class="slide-inner" style="text-align:center;">
+          <div style="display:flex; flex-direction:column; align-items:center;">
+            <span class="reveal d-1 cdu-tag">10 UNÁNIME · 36 DE 36</span>
+            <p id="slide7Label" class="reveal d-2 picker-label" style="margin:8px 0 0; color:var(--text-secondary);">
+              Nota final de toda la comisión
+            </p>
+          </div>
+
+          <div class="ten-stage">
+            <div id="bigTen" class="ten-glow">10</div>
+            <span class="reveal d-2 ten-word-badge">Diez · Sobresaliente</span>
+            <h2 id="slide7Headline" class="reveal d-3 slide-title" style="margin-top:12px;">
+              ¡Felicitaciones, 2° año!
+            </h2>
+            <p id="slide7Copy" class="reveal d-4 lead-copy" style="max-width:360px;">
+              Trabajaron de manera brillante, se acompañaron y superaron todos los desafíos del año. ¡Los <strong
+                class="accent-text">36 estudiantes</strong> cerraron con <strong class="accent-text">10</strong>!
+            </p>
+          </div>
+
+          <div class="reveal d-5" style="display:flex; flex-direction:column; gap:8px;">
+            <button id="goToCardBtn" type="button" class="btn-light">
+              <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <path d="m21 15-5-5L5 21" />
+              </svg>
+              <span>Personalizar mi tarjeta para redes</span>
+            </button>
+            <div class="btn-row-2">
+              <button id="openHonorRollBtn" type="button" class="btn-ghost">
+                <span>🏆 Cuadro de honor (36)</span>
+              </button>
+              <button id="confettiAgainBtn" type="button" class="btn-ghost">
+                <span>🎉 Más confeti</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 8 (7): ESTUDIO DE TARJETA PERSONALIZABLE -->
+      <section id="slide-7" class="slide" data-slide="7" role="tabpanel" aria-labelledby="tab-7" inert
+        aria-hidden="true">
+        <div class="slide-inner">
+          <div class="studio-header">
+            <div>
+              <span class="reveal d-1 cdu-tag">FICHA · TARJETA</span>
+              <h2 class="reveal d-2 slide-title" style="font-size:1.3rem; margin-top:4px;">Estudio de Tarjeta 2026</h2>
+            </div>
+            <div class="format-switch" role="group" aria-label="Formato de tarjeta">
+              <button id="cardFormatStory" type="button" class="format-btn is-active" aria-pressed="true">Story
+                9:16</button>
+              <button id="cardFormatPost" type="button" class="format-btn" aria-pressed="false">Post 1:1</button>
+            </div>
+          </div>
+
+          <div class="reveal d-3 studio-body">
+            <div class="poster-preview-wrap">
+              <div id="posterPreview" class="poster-preview" data-format="story" aria-live="polite"></div>
+            </div>
+
+            <div class="studio-controls">
+              <div class="field-row">
+                <div class="field-top">
+                  <label for="cardCustomName" class="field-label">Nombre en la tarjeta</label>
+                  <select id="cardStudentSelect" class="select-input" aria-label="Elegir estudiante de la comisión"
+                    style="max-width:175px; padding:4px 8px; font-size:11px;">
+                    <option value="">Elegir de la lista...</option>
+                  </select>
+                </div>
+                <input id="cardCustomName" class="text-input no-icon" type="text" maxlength="42"
+                  placeholder="Tu nombre y apellido" style="padding:8px 11px; font-size:13px;" />
+              </div>
+
+              <div class="field-row">
+                <label for="cardPhraseSelect" class="field-label">Frase destacada</label>
+                <select id="cardPhraseSelect" class="select-input"></select>
+                <input id="cardCustomPhrase" class="text-input no-icon" type="text" maxlength="54"
+                  placeholder="O escribí tu propia frase corta..." style="padding:7px 11px; font-size:12.5px;" />
+              </div>
+
+              <div class="field-row">
+                <span class="field-label">Estilo / Plantilla</span>
+                <div id="cardThemeGrid" class="theme-grid" role="group" aria-label="Elegir estilo de tarjeta"></div>
+              </div>
+            </div>
+
+            <p id="cardFeedback" class="card-feedback" role="status" aria-live="polite"></p>
+          </div>
+
+          <div class="reveal d-4" style="display:flex; flex-direction:column; gap:7px;">
+            <div style="display:flex; gap:7px;">
+              <button id="downloadCardBtn" type="button" class="btn-primary"
+                style="padding:11px 14px; font-size:13.5px; flex:1;">
+                <span data-download-label>Descargar Story 9:16 (PNG)</span>
+              </button>
+              <button id="shareCardBtn" type="button" class="btn-light"
+                style="padding:11px 14px; font-size:13.5px; width:auto; flex-shrink:0;">
+                Compartir
+              </button>
+            </div>
+            <div class="btn-row-2">
+              <button id="copyTextBtn" type="button" class="btn-ghost">Copiar mensaje</button>
+              <button id="replayBtn" type="button" class="btn-ghost">↺ Ver de nuevo</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Bottom Navigation Footer -->
+    <footer class="story-footer">
+      <button id="prevBtn" type="button" class="nav-pill" aria-label="Placa anterior">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m15 18-6-6 6-6" />
+        </svg>
+        <span>Anterior</span>
+      </button>
+
+      <span id="slideCounter" class="slide-counter">1 / 8</span>
+
+      <button id="nextBtn" type="button" class="nav-pill" aria-label="Placa siguiente">
+        <span>Siguiente</span>
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="m9 18 6-6-6-6" />
+        </svg>
+      </button>
+    </footer>
+  </main>
+
+  <!-- Desktop next button -->
+  <button id="desktopNext" type="button" class="desktop-nav-btn desktop-nav-next" aria-label="Placa siguiente">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4"
+      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m9 18 6-6-6-6" />
+    </svg>
+  </button>
+
+  <!-- NATIVE <dialog>: CUADRO DE HONOR (36 ESTUDIANTES) -->
+  <dialog id="honorModal" class="app-dialog" aria-labelledby="honorDialogTitle">
+    <div class="dialog-head">
+      <div>
+        <span class="cdu-tag" style="padding:3px 9px; font-size:10px;">CUADRO DE HONOR 2026</span>
+        <h3 id="honorDialogTitle" class="dialog-title">Comisión 2° U · 36 notas de 10</h3>
+      </div>
+      <button id="closeHonorModalBtn" type="button" class="icon-btn" aria-label="Cerrar cuadro de honor">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="honorRollList" class="dialog-body"></div>
+
+    <div class="dialog-foot">
+      <button id="creditsModeBtn" type="button" class="btn-ghost" aria-pressed="false">
+        🎬 Modo Créditos (Proyector)
+      </button>
+      <span style="font-size:11px; color:var(--text-muted);">Tocá un nombre para aplaudir 👏</span>
+    </div>
+  </dialog>
+
+  <!-- NATIVE <dialog>: COLOFÓN SECRETO DE LA CÁTEDRA -->
+  <dialog id="colophonModal" class="app-dialog" aria-labelledby="colophonTitle">
+    <div class="dialog-head">
+      <div>
+        <span class="cdu-tag" style="padding:3px 9px; font-size:10px;">COLOFÓN · LIBRO 20</span>
+        <h3 id="colophonTitle" class="dialog-title">Nota de cierre de la cátedra</h3>
+      </div>
+      <button id="closeColophonBtn" type="button" class="icon-btn" aria-label="Cerrar colofón">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18" />
+          <path d="m6 6 12 12" />
+        </svg>
+      </button>
+    </div>
+    <div class="dialog-body" style="gap:10px; font-size:13.5px; line-height:1.58; color:var(--text-secondary);">
+      <p style="margin:0;">
+        Este cierre de <strong>Comunicación en Bibliotecas (2° U)</strong> se terminó de compilar en La Plata, en
+        diciembre de 2026, celebrando a los <strong>36 futuros profesionales de la Bibliotecología</strong> del
+        Instituto FEB.
+      </p>
+      <p style="margin:0;">
+        Gracias por escuchar, debatir, crear y demostrar que una biblioteca viva empieza siempre por la calidad humana
+        de quienes la comunican.
+      </p>
+      <div class="colophon-signature">
+        <span class="prof-spark" aria-hidden="true">✦</span>
+        <span class="prof-name-shimmer">Prof. Eduardo Ruiz Chaves &amp; Prof. Emiliano Coria</span>
+        <span class="prof-spark" aria-hidden="true">✦</span>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+</body>
+
+</html>

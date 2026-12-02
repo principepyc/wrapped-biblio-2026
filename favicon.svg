@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f2319"/>
+      <stop offset="55%" stop-color="#090b12"/>
+      <stop offset="100%" stop-color="#191029"/>
+    </linearGradient>
+    <linearGradient id="neonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d9ff70"/>
+      <stop offset="55%" stop-color="#1ed760"/>
+      <stop offset="100%" stop-color="#00f5d4"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#bgGrad)" stroke="url(#neonGrad)" stroke-width="3"/>
+  <text x="32" y="38" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-weight="900" font-size="27" letter-spacing="-1.5" fill="url(#neonGrad)">CB</text>
+  <rect x="19" y="45" width="4" height="7" rx="2" fill="#1ed760"/>
+  <rect x="26" y="43" width="4" height="11" rx="2" fill="#d9ff70"/>
+  <rect x="33" y="45" width="4" height="7" rx="2" fill="#00f5d4"/>
+  <rect x="40" y="43" width="4" height="10" rx="2" fill="#1ed760"/>
+</svg>
